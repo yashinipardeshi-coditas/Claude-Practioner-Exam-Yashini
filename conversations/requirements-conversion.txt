@@ -1,0 +1,23 @@
+Session: requirements.md review
+Date: 2026-12-03
+
+=== User ===
+read and change the requirements.md if required if not let it be as it is
+
+=== Claude ===
+(Read requirements.md, PLAN.md, the app/ layout and ARCHITECTURE.md route list.)
+Found that the section 5 route table in requirements.md lacked two routes that
+ARCHITECTURE.md already lists and PLAN.md M6 relies on. Added:
+  | GET/POST | /services | List/create services (affected service choices) |
+  | GET      | /metrics  | Metrics page (section 10) |
+
+I made one small change to requirements.md and left the rest as it was.
+The functional requirements, data model, business rules and delivery plan are
+consistent with CLAUDE.md, ARCHITECTURE.md and PLAN.md, so I didn't touch them.
+
+=== User ===
+add conversation.txt for this session, name it requirements-conversion.txt and add it
+to conversations folder
+
+=== Claude ===
+Created conversations/requirements-conversion.txt (this file).

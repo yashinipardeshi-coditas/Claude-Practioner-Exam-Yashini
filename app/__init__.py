@@ -1,0 +1,1 @@
+"""IncidentHub application package."""

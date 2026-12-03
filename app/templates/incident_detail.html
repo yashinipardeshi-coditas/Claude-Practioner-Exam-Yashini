@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}#{{ inc.id }} {{ inc.title }}{% endblock %}
+{% block content %}
+<section>
+  <h1>#{{ inc.id }} {{ inc.title }}
+    {% if overdue %}<span class="badge late">OVERDUE</span>{% endif %}</h1>
+  <p><span class="badge sev-{{ inc.severity }}">{{ inc.severity }}</span>
+     Status: <strong>{{ inc.status }}</strong> &middot; Service: {{ inc.service_name }}</p>
+  <p>{{ inc.description }}</p>
+  <p class="muted">Created {{ inc.created_at }}{% if inc.resolved_at %} &middot; Resolved at {{ inc.resolved_at }}{% endif %}
+     &middot; Last update {{ inc.last_update_at }}</p>
+  <form method="post" action="/incidents/{{ inc.id }}/status">
+    <label>Change status to
+      <select name="status">{% for s in allowed %}<option>{{ s }}</option>{% endfor %}</select></label>
+    <label>Your name <input name="actor" maxlength="80"></label>
+    <button type="submit">Change</button>
+  </form>
+</section>
+
+<section>
+  <h2>Participants</h2>
+  <ul>{% for p in participants %}<li>{{ p.name }} <span class="badge">{{ p.role }}</span></li>{% else %}<li class="muted">None yet.</li>{% endfor %}</ul>
+  {% if inc.status != 'resolved' %}
+  <form method="post" action="/incidents/{{ inc.id }}/participants">
+    <label>Name <input name="name" maxlength="80" required></label>
+    <label>Role <select name="role">{% for r in roles %}<option value="{{ r }}">{{ r }}{{ ' (commander)' if r == 'IC' }}</option>{% endfor %}</select></label>
+    <label>Your name <input name="actor" maxlength="80"></label>
+    <button type="submit">Add</button>
+  </form>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Updates</h2>
+  <ul>{% for u in updates %}<li><strong>{{ u.author }}</strong> <span class="muted">{{ u.created_at }}</span><br>{{ u.message }}</li>{% else %}<li class="muted">No updates yet.</li>{% endfor %}</ul>
+  {% if inc.status != 'resolved' %}
+  <form method="post" action="/incidents/{{ inc.id }}/updates">
+    <label>Author <input name="author" maxlength="80" required></label>
+    <p><textarea name="message" rows="2" maxlength="1000" required placeholder="Status update"></textarea></p>
+    <button type="submit">Post update</button>
+  </form>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Actions <span class="muted">({{ counts.open }} open / {{ counts.done }} done)</span></h2>
+  <table>
+    {% for a in actions %}
+    <tr>
+      <td class="{{ 'done' if a.status == 'done' }}">{{ a.description }}</td>
+      <td>{{ a.owner }}</td><td>{{ a.due or '' }}</td><td>{{ a.status }}</td>
+      <td><form class="inline" method="post" action="/actions/{{ a.id }}/toggle">
+        <input type="hidden" name="actor" value="">
+        <button type="submit">{{ 'Reopen' if a.status == 'done' else 'Mark done' }}</button></form></td>
+    </tr>
+    {% else %}<tr><td class="muted">No actions yet.</td></tr>{% endfor %}
+  </table>
+  <form method="post" action="/incidents/{{ inc.id }}/actions">
+    <label>Action <input name="description" maxlength="300" required size="30"></label>
+    <label>Owner <input name="owner" maxlength="80" required></label>
+    <label>Due <input name="due" type="date"></label>
+    <button type="submit">Add action</button>
+  </form>
+</section>
+
+<section>
+  <h2>Postmortem</h2>
+  {% if postmortem %}
+  <dl>
+    <dt><strong>Summary</strong></dt><dd>{{ postmortem.summary }}</dd>
+    <dt><strong>Root cause</strong></dt><dd>{{ postmortem.root_cause }}</dd>
+    <dt><strong>Impact</strong></dt><dd>{{ postmortem.impact }}</dd>
+    <dt><strong>Lessons learned</strong></dt><dd>{{ postmortem.lessons }}</dd>
+  </dl>
+  {% else %}<p class="muted">No postmortem yet.</p>{% endif %}
+  {% if inc.status == 'resolved' %}<a href="/incidents/{{ inc.id }}/postmortem">{{ 'Edit' if postmortem else 'Write' }} postmortem</a>
+  {% else %}<p class="muted">Available once the incident is resolved.</p>{% endif %}
+</section>
+
+<section>
+  <h2>Timeline</h2>
+  <table>
+    {% for e in timeline %}
+    <tr><td class="muted">{{ e.created_at }}</td><td>{{ e.kind }}</td><td>{{ e.actor }}</td><td>{{ e.detail }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

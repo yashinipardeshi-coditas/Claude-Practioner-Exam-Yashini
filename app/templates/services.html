@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Services{% endblock %}
+{% block content %}
+<section>
+  <h1>Services</h1>
+  <ul>{% for s in services %}<li>{{ s.name }}</li>{% else %}<li class="muted">No services yet.</li>{% endfor %}</ul>
+  <form method="post" action="/services">
+    <label>Name <input name="name" maxlength="80" required></label>
+    <button type="submit">Add service</button>
+  </form>
+</section>
+{% endblock %}

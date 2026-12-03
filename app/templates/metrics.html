@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Metrics{% endblock %}
+{% block content %}
+<section>
+  <h1>Metrics</h1>
+  <h2>Open incidents by severity</h2>
+  <table>{% for sev, n in m.open_by_severity.items() %}<tr><td>{{ sev }}</td><td>{{ n }}</td></tr>{% endfor %}</table>
+</section>
+<section>
+  <table>
+    <tr><td>Overdue incidents</td><td>{{ m.overdue_count }}</td></tr>
+    <tr><td>Open actions</td><td>{{ m.open_actions }}</td></tr>
+    <tr><td>MTTA (creation to first update)</td><td>{{ (m.mtta_minutes ~ ' min') if m.mtta_minutes is not none else 'n/a' }}</td></tr>
+    <tr><td>MTTR (creation to resolution)</td><td>{{ (m.mttr_minutes ~ ' min') if m.mttr_minutes is not none else 'n/a' }}</td></tr>
+  </table>
+</section>
+{% endblock %}

@@ -59,6 +59,8 @@ A small web app where a team can declare an incident, coordinate responders, pos
 | POST | `/incidents/{id}/actions` | Add action |
 | POST | `/actions/{id}/toggle` | Toggle action done/open |
 | GET/POST | `/incidents/{id}/postmortem` | View/save postmortem |
+| GET/POST | `/services` | List/create services (affected service choices) |
+| GET | `/metrics` | Metrics page (section 10) |
 
 ## 6. Data Model
 - `incidents`(id, title, description, severity, status, service_id, created_at, resolved_at)

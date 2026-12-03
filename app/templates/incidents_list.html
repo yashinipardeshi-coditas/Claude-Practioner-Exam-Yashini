@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+  <h1>Incidents</h1>
+  <form method="get" action="/">
+    <label>Status
+      <select name="status"><option value="">all</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == f_status }}>{{ s }}</option>{% endfor %}</select></label>
+    <label>Severity
+      <select name="severity"><option value="">all</option>
+      {% for s in severities %}<option value="{{ s }}" {{ 'selected' if s == f_severity }}>{{ s }}</option>{% endfor %}</select></label>
+    <button type="submit">Filter</button> <a href="/">Clear</a>
+  </form>
+  {% if incidents %}
+  <table>
+    <tr><th>#</th><th>Title</th><th>Severity</th><th>Status</th><th>Service</th><th>Created</th></tr>
+    {% for i in incidents %}
+    <tr>
+      <td>{{ i.id }}</td>
+      <td><a href="/incidents/{{ i.id }}">{{ i.title }}</a>{% if i.overdue %} <span class="badge late">OVERDUE</span>{% endif %}</td>
+      <td><span class="badge sev-{{ i.severity }}">{{ i.severity }}</span></td>
+      <td>{{ i.status }}</td><td>{{ i.service_name }}</td><td class="muted">{{ i.created_at }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No incidents found.</p>{% endif %}
+</section>
+<section>
+  <h2>Declare incident</h2>
+  {% if services %}
+  <form method="post" action="/incidents">
+    <p><label>Title <input name="title" maxlength="120" required size="40"></label></p>
+    <p><label>Description<br><textarea name="description" maxlength="2000" rows="3"></textarea></label></p>
+    <label>Severity <select name="severity">{% for s in severities %}<option>{{ s }}</option>{% endfor %}</select></label>
+    <label>Service <select name="service_id">{% for s in services %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+    <label>Your name <input name="actor" maxlength="80"></label>
+    <button type="submit">Declare</button>
+  </form>
+  {% else %}<p class="muted">Create a <a href="/services">service</a> first.</p>{% endif %}
+</section>
+{% endblock %}

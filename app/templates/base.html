@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}IncidentHub{% endblock %}</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:0;color:#1d2433;background:#f5f6f8}
+ header{background:#1d2433;padding:.8rem 1.5rem}
+ header a{color:#fff;margin-right:1.2rem;text-decoration:none;font-weight:600}
+ main{max-width:960px;margin:1.5rem auto;padding:0 1rem}
+ section{background:#fff;border:1px solid #dde1e8;border-radius:6px;padding:1rem 1.2rem;margin-bottom:1rem}
+ h1,h2{margin-top:0} table{border-collapse:collapse;width:100%} td,th{text-align:left;padding:.35rem .5rem;border-bottom:1px solid #eceef2}
+ form.inline{display:inline} label{display:inline-block;margin:.2rem .6rem .2rem 0}
+ input,select,textarea,button{font:inherit;padding:.3rem .5rem} textarea{width:100%;box-sizing:border-box}
+ .badge{display:inline-block;padding:0 .5rem;border-radius:10px;font-size:.8rem;font-weight:700;background:#e3e7ee}
+ .sev-SEV1{background:#f8c9c9}.sev-SEV2{background:#fbdcb4}.sev-SEV3{background:#fbf0b4}.sev-SEV4{background:#d6e9d6}
+ .late{background:#c0152f;color:#fff} .error{background:#fde8e8;border:1px solid #c0152f;padding:.8rem;border-radius:6px}
+ .muted{color:#667} .done{text-decoration:line-through;color:#667}
+</style>
+</head>
+<body>
+<header><a href="/">Incidents</a><a href="/services">Services</a><a href="/metrics">Metrics</a></header>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>

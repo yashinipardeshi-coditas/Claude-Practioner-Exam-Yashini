@@ -1,0 +1,152 @@
+IncidentHub - Claude Code session transcript (plan-conversation)
+Date: 2026-12-03
+Project: /home/coditas/Claude-Practioner-Exam-Yashini  (branch: main)
+Note: this is a detailed record of the session written from the conversation. Tool
+output is summarised, not pasted verbatim.
+
+Project context loaded at start (CLAUDE.md)
+- Stack: Python 3.11, FastAPI, SQLite (stdlib sqlite3), Jinja2, pytest.
+- Rules: tests before implementation, thin routers, pure rules in rules.py,
+  parameterised SQL only, timeline_entries is append-only, validate all input.
+- Definition of done: behaviour matches requirements/architecture, tests first and
+  passing, PLAN.md milestone ticked, session export saved in sessions/ and committed.
+- Git status at start: requirements.md modified; untracked .claude/, .gitignore,
+  app/, requirements.txt, sessions/, skills.md, tests/.
+
+======================================================================
+TURN 1
+======================================================================
+USER:
+  make Test.MD file taking reference of the requirements.ms and plan.md for Test
+  strategy, test cases mapped to acceptance criteria, how to run them, coverage
+  goals, manual test scenarios
+
+ACTIONS:
+  1. Read requirements.md (FR1-FR6, NFRs, routes, data model, section 7 acceptance
+     criteria, section 9 business rules, section 10 metrics, section 11 plan).
+  2. Read PLAN.md (milestones M1-M7, all unticked).
+  3. Listed app/ and tests/. tests/ was empty. No Test.md existed.
+  4. Wrote Test.md (project root) containing:
+       - Test strategy: unit / service / route / manual layers, principles, planned
+         tests/ layout mirroring app/.
+       - About 70 test cases (TC-DB, TC-APP, TC-RUL, TC-SVC, TC-INC, TC-STA, TC-PAR,
+         TC-UPD, TC-TML, TC-CAD, TC-ACT, TC-PM, TC-MET, TC-E2E, TC-NFR) grouped by
+         milestone M1-M7.
+       - Traceability tables: acceptance criteria -> cases, FR1-FR6 / rules / metrics
+         -> cases.
+       - How to run: venv setup, pytest commands, pytest-cov note.
+       - Coverage goals: rules.py 100%, services/metrics >=90%, routers >=85%,
+         overall >=85%, plus non-numeric goals.
+       - Manual scenarios MT-01 to MT-10.
+       - Exit criteria.
+
+ASSISTANT SUMMARY TO USER:
+  Created Test.md. Nothing was run. tests/ was empty so all cases were planned only.
+  Flagged "confirm" items where requirements.md is silent (skip-forward transitions,
+  whether reopen clears resolved_at). Noted pytest-cov is not in requirements.txt and
+  would be a new dependency needing a reason. Named the file Test.md. Not committed.
+
+======================================================================
+TURN 2
+======================================================================
+USER:
+  write the required test cases based on requirement.md, plan.md and scenario.txt
+
+ACTIONS:
+  1. Read scenario.txt (evaluation brief: session exports must be pushed
+     progressively as sess1, sess2...; submissions without conversations fail).
+  2. Read ARCHITECTURE.md. It answered the earlier "confirm" items:
+       - Allowed transitions: investigating->identified->monitoring->resolved, plus
+         identified->resolved, monitoring->investigating, resolved->investigating.
+       - Reopen clears resolved_at.
+       - New IC demotes old IC to responder and appends an ic_changed entry.
+       - Overdue measured from last_update_at (starts at created_at).
+  3. Read requirements.txt (fastapi, uvicorn, jinja2, python-multipart, pytest,
+     httpx).
+  4. Found that every app/*.py file is a one-line docstring stub (22 lines total).
+     Read all app/**/*.spec.md files, which define the interfaces (create_app,
+     get_conn/init_db/transaction, rules functions, service function signatures,
+     router routes and expected status codes).
+  5. Wrote the tests from the specs (TDD, red first):
+       tests/conftest.py                         fixtures: temp DB, fixed clock T0,
+                                                 incident/resolved-incident factories,
+                                                 TestClient with follow_redirects=False,
+                                                 web_service / web_incident / web_resolved
+       tests/test_errors.py                      exception types
+       tests/test_db.py                          schema, idempotent init, persistence,
+                                                 env path, transaction rollback, CHECK
+                                                 constraints, one-IC unique index,
+                                                 timeline UPDATE/DELETE triggers
+       tests/test_rules.py                       full 4x4 transition matrix, overdue
+                                                 boundary (exactly at limit false, +1s
+                                                 true) for SEV1-3, SEV4 / resolved never
+                                                 overdue, require_text / require_choice
+       tests/test_main.py                        /health, empty DB start, 404, schema
+                                                 created on startup
+       tests/test_metrics.py                     empty DB, open-by-severity, overdue
+                                                 count, open actions, MTTA, MTTR,
+                                                 reopened excluded, rounding
+       tests/test_e2e_journey.py                 create incident -> saved postmortem
+       tests/services/test_catalog.py
+       tests/services/test_incidents.py          create + validation, filters, ordering,
+                                                 status matrix, resolved_at set/cleared
+       tests/services/test_participants.py       all roles, single-IC replacement,
+                                                 ic_changed log, validation, resolved
+       tests/services/test_updates.py            bumps last_update_at, clears overdue
+       tests/services/test_timeline.py           ordering, kinds, actor default, no
+                                                 update/delete API, no UPDATE/DELETE SQL
+                                                 in app code
+       tests/services/test_actions.py            add, due-date validation, toggle both
+                                                 ways, counts, resolved allowed
+       tests/services/test_postmortems.py        rejected while open, save, overwrite,
+                                                 field validation, reopen blocks edit
+       tests/routers/test_services_router.py
+       tests/routers/test_incidents_router.py
+       tests/routers/test_participants_router.py
+       tests/routers/test_updates_router.py
+       tests/routers/test_actions_router.py
+       tests/routers/test_postmortem_router.py
+       tests/routers/test_metrics_router.py
+     Added __init__.py to tests/, tests/services/, tests/routers/.
+  6. Cleaned up two sloppy tests I had written (timeline ordering assertion and an
+     inline __import__ in the updates test).
+  7. Verification attempts:
+       - "python" not found; system python3 had no pytest.
+       - python3 -m compileall tests -> syntax OK.
+       - Created a temporary venv in the scratchpad, installed requirements.txt, ran
+         pytest. Collection failed: cannot import name 'create_app' from 'app.main'.
+         This is expected because the app code is still stubs.
+
+RESULT / STATE:
+  - Tests are written and compile but have never executed against real code.
+  - No implementation exists yet, so the suite is red by design.
+
+ASSUMPTIONS AND CAVEATS REPORTED TO USER:
+  - now is assumed to be a timezone-aware datetime (specs do not say).
+  - Some assertions are intentionally loose (400 or 404 for unknown service; 200 or
+    400 for an invalid list filter).
+  - HTML-based assertions (IC count on detail page, overdue badge text) may need
+    adjusting once templates exist.
+  - conftest assumes first service id is 1 and first action id is 1.
+  - Overdue badge on the list and the "no UPDATE/DELETE in code" check are only
+    partly covered by automated tests.
+  - A temporary venv was used for the run; the project .venv was not created.
+  - Nothing committed.
+
+======================================================================
+TURN 3
+======================================================================
+USER:
+  Add a detailed conversation.txt for this session in conversations folders and name
+  it plan-conversation.txt
+
+ACTIONS:
+  1. Created conversations/plan-conversation.txt (this file) from the session
+     contents above.
+
+NOTES:
+  - CLAUDE.md says session exports belong in sessions/ (sess1.md, sess2.md ...). This
+    file was placed in conversations/ as requested. If the evaluation expects the
+    export under sessions/, copy it there as sessN.md.
+  - Files created this session: Test.md, tests/ (conftest + 20 test files),
+    conversations/plan-conversation.txt. Nothing has been committed or pushed.
