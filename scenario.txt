@@ -1,0 +1,10 @@
+When a production system goes down, engineering teams need to coordinate people, understand what's broken, communicate updates, track actions, and document what happened. 
+
+
+This evaluation is intended to evaluate your claude code steering skills, what you grasped in the sessions and to check whether you are able to follow it well. 
+
+
+please ensure to have all your session exports to be pushed to the repository in a progressive manner (sess1, sess2.. etc).
+
+
+any submissions without conversations will automatically be marked fail.
